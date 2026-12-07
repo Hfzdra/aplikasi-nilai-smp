@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Nilai Siswa SMP — Hafiz Corporation</title>
+  <meta name="description" content="Aplikasi web sederhana untuk mengelola data siswa dan nilai SMP: input nilai, rekap rata-rata, predikat, dan status ketuntasan (KKM 75).">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Hafiz Corporation</a>
+      <nav class="site-nav">
+        <a href="index.html">Beranda</a>
+        <a href="https://hfzdra.github.io/hafiz-tech-blog/">Blog Teknologi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-badge">Untuk Guru SMP</span>
+      <h1>Aplikasi Nilai Siswa SMP</h1>
+      <p class="lead">
+        Kelola data siswa dan nilai dalam satu halaman: tambah siswa, input
+        nilai per mata pelajaran, lalu lihat rekap rata-rata, predikat, dan
+        status ketuntasan (KKM 75) secara otomatis. Data tersimpan di
+        browser ini (localStorage), tanpa perlu server.
+      </p>
+      <p class="meta">12 mata pelajaran SMP &middot; Kelas 7, 8, 9 (rombel A–E)</p>
+    </section>
+
+    <p class="notice" id="sampleNotice">
+      <strong>Data contoh:</strong> saat pertama dibuka, aplikasi berisi
+      3 siswa contoh beserta beberapa nilainya (ditandai “Contoh”) supaya
+      tampilannya bisa langsung dicoba. Gunakan tombol
+      <strong>Hapus semua data</strong> untuk mengosongkannya dan mulai
+      dengan data asli.
+    </p>
+
+    <section class="card" aria-labelledby="judulFormSiswa">
+      <h2 id="judulFormSiswa">Tambah Data Siswa</h2>
+      <form id="studentForm">
+        <div class="form-grid">
+          <label>
+            NIS
+            <input type="text" id="studentNis" name="nis" required
+              inputmode="numeric" placeholder="mis. 1001">
+          </label>
+          <label>
+            Nama Siswa
+            <input type="text" id="studentName" name="nama" required
+              placeholder="mis. Andini Pratiwi">
+          </label>
+          <label>
+            Kelas
+            <select id="studentClass" name="kelas" required></select>
+          </label>
+          <label>
+            Jenis Kelamin
+            <select id="studentGender" name="jenisKelamin" required>
+              <option value="Perempuan">Perempuan</option>
+              <option value="Laki-laki">Laki-laki</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="studentSubmit">
+            Tambah Siswa
+          </button>
+          <button type="button" class="btn btn-ghost" id="studentCancelEdit" hidden>
+            Batal Edit
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="judulFormNilai">
+      <h2 id="judulFormNilai">Input Nilai</h2>
+      <form id="gradeForm">
+        <div class="form-grid">
+          <label>
+            Siswa
+            <select id="gradeStudent" name="siswa" required></select>
+          </label>
+          <label>
+            Mata Pelajaran
+            <select id="gradeSubject" name="mapel" required></select>
+          </label>
+          <label>
+            Jenis Penilaian
+            <select id="gradeType" name="jenis" required>
+              <option value="Tugas">Tugas</option>
+              <option value="UH">UH (Ulangan Harian)</option>
+              <option value="UTS">UTS</option>
+              <option value="UAS">UAS</option>
+            </select>
+          </label>
+          <label>
+            Nilai (0–100)
+            <input type="number" id="gradeScore" name="nilai" required
+              min="0" max="100" step="0.1" placeholder="mis. 85">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="gradeSubmit">
+            Tambah Nilai
+          </button>
+          <button type="button" class="btn btn-ghost" id="gradeCancelEdit" hidden>
+            Batal Edit
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="judulSiswa">
+      <h2 id="judulSiswa">Data Siswa</h2>
+      <div class="toolbar">
+        <input type="search" id="studentSearch" placeholder="Cari nama atau NIS…"
+          aria-label="Cari siswa">
+        <select id="studentClassFilter" aria-label="Filter kelas">
+          <option value="">Semua Kelas</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>NIS</th><th>Nama</th><th>Kelas</th>
+              <th>Jenis Kelamin</th><th>Keterangan</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="studentEmpty" hidden>Belum ada data siswa yang cocok.</p>
+    </section>
+
+    <section class="card" aria-labelledby="judulNilai">
+      <h2 id="judulNilai">Data Nilai</h2>
+      <div class="toolbar">
+        <input type="search" id="gradeSearch" placeholder="Cari nama siswa…"
+          aria-label="Cari nilai">
+        <select id="gradeSubjectFilter" aria-label="Filter mata pelajaran">
+          <option value="">Semua Mata Pelajaran</option>
+        </select>
+        <select id="gradeClassFilter" aria-label="Filter kelas">
+          <option value="">Semua Kelas</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Siswa</th><th>Kelas</th><th>Mata Pelajaran</th>
+              <th>Jenis</th><th>Nilai</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="gradeTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="gradeEmpty" hidden>Belum ada data nilai yang cocok.</p>
+    </section>
+
+    <section class="card" aria-labelledby="judulRekap">
+      <h2 id="judulRekap">Rekap Nilai per Siswa</h2>
+      <p class="hint">
+        Predikat: A ≥ 90, B ≥ 80, C ≥ 70, D &lt; 70. Status tuntas bila
+        rata-rata mencapai KKM 75.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Siswa</th><th>Kelas</th><th>Jumlah Nilai</th>
+              <th>Rata-rata Keseluruhan</th><th>Predikat</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="summaryEmpty" hidden>
+        Rekap muncul setelah ada siswa dan nilai.
+      </p>
+
+      <h3>Rata-rata per Mata Pelajaran</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Siswa</th><th>Mata Pelajaran</th><th>Jumlah Nilai</th>
+              <th>Rata-rata</th><th>Predikat</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="subjectSummaryTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="subjectSummaryEmpty" hidden>
+        Belum ada rata-rata per mata pelajaran.
+      </p>
+    </section>
+
+    <section class="card actions-card" aria-labelledby="judulAksiData">
+      <h2 id="judulAksiData">Kelola Data</h2>
+      <p class="hint">
+        Ekspor mengunduh data nilai sebagai file CSV (bisa dibuka di Excel
+        atau Google Sheets). Hapus semua data mengosongkan siswa dan nilai
+        yang tersimpan di browser ini, termasuk data contoh.
+      </p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="exportCsv">
+          Ekspor CSV (Data Nilai)
+        </button>
+        <button type="button" class="btn btn-danger" id="clearAll">
+          Hapus semua data
+        </button>
+      </div>
+    </section>
+
+    <section class="card about">
+      <h2>Tentang aplikasi ini</h2>
+      <p>
+        Aplikasi ini dibuat oleh nub (Hafiz Corporation) sebagai pasangan
+        dari template Google Sheets nilai siswa SMP, supaya keduanya bisa
+        dibandingkan: aplikasi web ini praktis untuk input dan rekap cepat
+        di satu perangkat, sedangkan Google Sheets lebih mudah dibagikan
+        dan dikerjakan bersama. Data di aplikasi ini hanya tersimpan di
+        browser yang dipakai (localStorage) — gunakan tombol ekspor CSV
+        untuk mencadangkan data.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Hafiz Corporation &middot; Aplikasi Nilai Siswa SMP &middot;
+        <a href="https://hfzdra.github.io/hafiz-tech-blog/">Blog Teknologi</a></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
