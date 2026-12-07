@@ -10,13 +10,11 @@ var SUBJECTS = [
   "Bahasa Inggris",
   "IPA",
   "IPS",
-  "PAI (Pendidikan Agama Islam)",
-  "PKN (Pendidikan Pancasila)",
+  "PAI",
+  "PKn",
   "Informatika",
   "Seni Budaya",
-  "PJOK",
-  "Prakarya",
-  "Bahasa Daerah"
+  "Bahasa Lampung"
 ];
 
 var KKM = 75;
@@ -49,11 +47,11 @@ var SAMPLE_GRADES = [
     type: "UH", score: 64 },
   { id: "contoh-n5", studentId: "contoh-2", subject: "Bahasa Inggris",
     type: "Tugas", score: 73 },
-  { id: "contoh-n6", studentId: "contoh-2", subject: "PJOK",
+  { id: "contoh-n6", studentId: "contoh-2", subject: "Bahasa Lampung",
     type: "Tugas", score: 90 },
   { id: "contoh-n7", studentId: "contoh-3", subject: "IPS",
     type: "UTS", score: 85 },
-  { id: "contoh-n8", studentId: "contoh-3", subject: "PAI (Pendidikan Agama Islam)",
+  { id: "contoh-n8", studentId: "contoh-3", subject: "PAI",
     type: "UAS", score: 95 },
   { id: "contoh-n9", studentId: "contoh-3", subject: "Matematika",
     type: "UAS", score: 81 }
